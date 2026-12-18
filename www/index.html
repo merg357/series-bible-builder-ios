@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Series Bible Builder</title>
+<style>
+:root{--bg:#0b1017;--panel:#141b28;--panel2:#1a2334;--line:#26314a;--ink:#eef2f8;--mut:#93a1b5;--acc:#f0a6c8;--acc2:#a78bfa;--ok:#3ecf7a;--warn:#ffb02e;--bad:#ff5a5a;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d1420,#0b1017);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header .ttl{font-size:19px;font-weight:800;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;color:var(--mut);font-weight:600}
+#btnBack{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:15px;font-weight:700;display:none}
+main{padding:14px 14px 90px;max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.mut{color:var(--mut)} .small{font-size:13px} .tiny{font-size:11.5px}
+.big{font-size:30px;font-weight:800;letter-spacing:.2px}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0b1017;border:none;border-radius:11px;padding:12px 16px;font-size:15.5px;font-weight:800;width:100%}
+.btn.acc2{background:var(--acc2);color:#0b1017}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 13px;font-size:14px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700}
+.chip.on{background:var(--acc);color:#0b1017;border-color:var(--acc)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin:0 0 10px;text-align:left;width:100%;color:var(--ink)}
+.item .t{font-weight:800;font-size:16px}
+.item .d{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:2.5px 10px;font-size:12px;font-weight:800;vertical-align:middle}
+.badge.ok{background:rgba(62,207,122,.16);color:var(--ok)}
+.badge.warn{background:rgba(255,176,46,.16);color:var(--warn)}
+.badge.bad{background:rgba(255,90,90,.16);color:var(--bad)}
+.badge.dim{background:var(--panel2);color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+canvas.pv{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv b{text-align:right}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin:0}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;background:#0d1420;border-top:1px solid var(--line);display:flex;z-index:30}
+nav#tabs button{flex:1;background:none;border:none;color:var(--mut);padding:11px 2px 13px;font-size:12.5px;font-weight:700}
+nav#tabs button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#222e44;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.notice{border-left:4px solid var(--warn);background:rgba(255,176,46,.08);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.good{border-left-color:var(--ok);background:rgba(62,207,122,.08)}
+a{color:var(--acc)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{flex:1;background:none;border:none;color:var(--mut);padding:10px 4px;font-weight:800;font-size:14px}
+.seg button.on{background:var(--acc);color:#0b1017}
+</style>
+</head>
+<body>
+<header>
+  <button id="btnBack" type="button">‹ Back</button>
+  <div style="flex:1;min-width:0"><div class="ttl" id="hdrTitle">Series Bible Builder</div><div class="sub" id="hdrSub"></div></div>
+</header>
+<main id="main">
+<div id="toast"></div>
+<script>
+"use strict";
+const SLUG = "series-bible-builder";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const money2 = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function toast(msg, ms) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(window.__toastT); window.__toastT = setTimeout(() => t.classList.remove("on"), ms || 2400);
+}
+/* ---------- storage ---------- */
+function loadJSON(key, fallback) {
+  try { const v = localStorage.getItem(SLUG + "_" + key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, val) { try { localStorage.setItem(SLUG + "_" + key, JSON.stringify(val)); } catch (e) {} }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+/* ---------- navigation ---------- */
+let __view = "home", __stack = [];
+window.__curView = "home";
+function show(name, push) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  const el = $("view-" + name);
+  if (el) el.classList.add("on");
+  if (push && __view !== name) __stack.push(__view);
+  __view = name; window.__curView = name;
+  const sub = name !== "home";
+  $("btnBack").style.display = sub ? "block" : "none";
+  document.querySelectorAll("nav#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  try { if (window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(sub); } catch (e) {}
+  window.scrollTo(0, 0);
+  if (window.__onShow) window.__onShow(name);
+}
+function goBack() {
+  const prev = __stack.pop();
+  if (prev) show(prev, false); else show("home", false);
+}
+window.PRBack = goBack;
+$("btnBack").addEventListener("click", goBack);
+/* ---------- bridges (native when present; recorded for QC in a browser) ---------- */
+window.__exports = [];
+function bridgeRec(kind, name, data) { window.__exports.push({kind, name, data}); window.__lastExport = {kind, name, data}; }
+const FB = () => (window.ForgeBridge || null);
+function exportPng(canvas, name) {
+  const url = canvas.toDataURL("image/png");
+  const b64 = url.split(",")[1];
+  bridgeRec("png", name, url);
+  const fb = FB(); if (fb && fb.savePng) fb.savePng(b64, name); else toast("Saved " + name);
+}
+function shareCanvas(canvas, name, text) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("sharePng", name, url);
+  const fb = FB(); if (fb && fb.sharePng) fb.sharePng(url.split(",")[1], name, text || "");
+}
+function exportPdfPages(canvases, name, wIn, hIn) {
+  const pages = canvases.map(c => c.toDataURL("image/png").split(",")[1]);
+  bridgeRec("pdfMulti", name, {pages: pages.length, wIn, hIn, first: canvases[0].toDataURL("image/png")});
+  const fb = FB(); if (fb && fb.savePdfMulti) fb.savePdfMulti(JSON.stringify(pages), name, wIn, hIn); else toast("Saved " + name);
+}
+function exportPdfExact(canvas, name, wIn, hIn) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("pdfExact", name, {wIn, hIn, img: url});
+  const fb = FB(); if (fb && fb.savePdfExact) fb.savePdfExact(url.split(",")[1], name, wIn, hIn); else toast("Saved " + name);
+}
+function exportText(text, name) {
+  bridgeRec("text", name, text);
+  const fb = FB(); if (fb && fb.saveText) fb.saveText(text, name); else toast("Saved " + name);
+}
+function shareText(text, subject) {
+  bridgeRec("shareText", subject || "", text);
+  const fb = FB(); if (fb && fb.shareText) fb.shareText(text, subject || "");
+}
+function openExt(url) {
+  bridgeRec("url", url, url);
+  try { if (window.AndroidBridge && AndroidBridge.openUrl) { AndroidBridge.openUrl(url); return; } } catch (e) {}
+  window.open(url, "_blank");
+}
+window.__onForgeResult = (action, ok) => { if (!ok) toast("That export did not finish — try again"); };
+/* ---------- fleet review gate (REVIEW-GATE-STANDARD, canonical) ----------
+   Fires from a success moment only, after the 3rd completed core action,
+   at most once per 30 days, at most twice lifetime. */
+const XP_SEEN = SLUG + "_xp_sessions", XP_LAST = SLUG + "_xp_last", XP_SHOWN = SLUG + "_xp_shown", XP_COUNT = SLUG + "_xp_count";
+const XP = {
+  sessions: 0,
+  init() {
+    try { this.sessions = (parseInt(localStorage.getItem(XP_SEEN) || "0", 10) || 0) + 1; localStorage.setItem(XP_SEEN, String(this.sessions)); }
+    catch (e) { this.sessions = 2; }
+  },
+  count() { try { return parseInt(localStorage.getItem(XP_COUNT) || "0", 10) || 0; } catch (e) { return 0; } },
+  eligible() {
+    try {
+      if (this.count() < 3) return false;
+      if ((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) >= 2) return false;
+      const last = parseInt(localStorage.getItem(XP_LAST) || "0", 10) || 0;
+      if (last && Date.now() - last < 30 * 24 * 3600 * 1000) return false;
+    } catch (e) { return false; }
+    return true;
+  },
+  success() {
+    try { localStorage.setItem(XP_COUNT, String(this.count() + 1)); } catch (e) {}
+    if (!this.eligible()) return;
+    if (!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+    try {
+      localStorage.setItem(XP_LAST, String(Date.now()));
+      localStorage.setItem(XP_SHOWN, String((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) + 1));
+    } catch (e) {}
+    try { ReviewBridge.requestReview(); } catch (e) {}
+  }
+};
+XP.init();
+</script>
+<section class="view" id="view-home">
+  <div class="hero">
+    <div class="k">For series fiction writers</div>
+    <h2>Book six shouldn't contradict book one.</h2>
+    <p>Every long series runs on a bible: who has the scar, which street the bakery is on, what the standing rules of the world are, and which plot threads are still open. Series Bible Builder keeps that bible on your phone — character cards, places and objects, a timeline, standing rules, threads flagged until you resolve them — and prints a continuity sheet for each book before you draft it.</p>
+    <div class="row"><button class="btn acc" data-act="new-series">+ New series</button></div>
+  </div>
+  <div id="series-list"></div>
+  <p class="tiny">A tracker, honestly: this app organizes the canon YOU record. It does not read your manuscript and does not check continuity automatically — no app can promise that, and this one won't pretend to. The continuity sheet is the tool: print it, pin it, write against it.</p>
+</section>
+
+<section class="view" id="view-series">
+  <div id="series-head"></div>
+  <div class="card">
+    <h4>Canon</h4>
+    <label class="fld">Series premise / canon summary<textarea id="c-canon" rows="3"></textarea></label>
+    <label class="fld">Synopsis<textarea id="c-syn" rows="2"></textarea></label>
+    <label class="fld">Themes<textarea id="c-themes" rows="2"></textarea></label>
+    <label class="fld">Style notes (voice, tense, POV rules)<textarea id="c-style" rows="2"></textarea></label>
+    <button class="btn ghost" data-act="save-canon">Save canon</button>
+  </div>
+  <div class="card">
+    <h4>Characters</h4>
+    <div id="dup-warn"></div>
+    <div id="char-list"></div>
+    <div class="grid2">
+      <label class="fld">Name<input id="ch-name" type="text" placeholder="e.g. Wren Halloway"></label>
+      <label class="fld">Role<input id="ch-role" type="text" placeholder="e.g. Baker, amateur sleuth"></label>
+      <label class="fld">First appears in book #<input id="ch-book" type="number" value="1"></label>
+      <label class="fld">Traits / facts that must not change<input id="ch-traits" type="text" placeholder="e.g. Left-handed; scar, right cheek"></label>
+    </div>
+    <button class="btn acc" data-act="add-char">Add character</button>
+  </div>
+  <div class="card">
+    <h4>Places &amp; objects</h4>
+    <div id="world-list"></div>
+    <div class="grid2">
+      <label class="fld">Name<input id="w-name" type="text" placeholder="e.g. The Gull & Crumb Bakery"></label>
+      <label class="fld">Kind<select id="w-kind"><option>Place</option><option>Object</option></select></label>
+    </div>
+    <label class="fld">Fixed facts<input id="w-note" type="text" placeholder="e.g. On Harbour Lane; blue door; bell over it"></label>
+    <button class="btn acc" data-act="add-world">Add place / object</button>
+  </div>
+  <div class="card">
+    <h4>Timeline</h4>
+    <div id="tl-list"></div>
+    <div class="grid2">
+      <label class="fld">Event<input id="t-label" type="text" placeholder="e.g. The bakery reopens"></label>
+      <label class="fld">Book #<input id="t-book" type="number" value="1"></label>
+    </div>
+    <button class="btn acc" data-act="add-event">Add event</button>
+  </div>
+  <div class="card">
+    <h4>Standing rules of the world</h4>
+    <div id="rule-list"></div>
+    <div class="row"><input id="r-text" type="text" placeholder="e.g. The ferry never runs on Sundays" style="flex:1"><button class="btn acc" data-act="add-rule">Add rule</button></div>
+  </div>
+  <div class="card">
+    <h4>Plot threads — flagged until resolved</h4>
+    <div id="thread-list"></div>
+    <div class="grid2">
+      <label class="fld">Thread<input id="th-title" type="text" placeholder="e.g. Who leaves the anonymous recipe cards?"></label>
+      <label class="fld">Opened in book #<input id="th-book" type="number" value="1"></label>
+    </div>
+    <button class="btn acc" data-act="add-thread">Open thread</button>
+  </div>
+  <div class="card">
+    <h4>Continuity sheet</h4>
+    <div class="row"><label class="fld">For book #<input id="sheet-book" type="number" value="1"></label><button class="btn acc" data-act="export-sheet">Export continuity sheet</button></div>
+    <p class="tiny">The sheet compiles canon, characters, world facts, standing rules, the timeline up to that book, and every thread still open — the one document to write against.</p>
+  </div>
+</section>
+
+<nav id="tabs">
+  <button type="button" data-view="home" class="on">Series</button>
+</nav>
+<style>
+.warnline{color:var(--bad);font-weight:700}
+select{background:#0d1522;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px}
+</style>
+
+</main>
+<script>
+"use strict";
+/* Series Bible Builder — a series-bible tracker built on the
+   BookWorks canon-file schema (canon, characters, plot threads,
+   style, synopsis, themes, timeline, world) and its per-book
+   continuity-sheet practice.
+   Walls: v1 is a TRACKER only — the on-file automated consistency
+   checker is a placeholder stub, so the app NEVER claims AI or
+   automated continuity checking. Sample data is a NEW neutral
+   fictional series invented for this app — no catalogue content
+   from any real series ships as sample data. */
+function dupNames(chars) {
+  var seen = {}, dups = [];
+  chars.forEach(function (c) {
+    var k = c.name.trim().toLowerCase();
+    if (seen[k]) dups.push(c.name); else seen[k] = true;
+  });
+  return dups;
+}
+function openThreads(s, uptoBook) {
+  return s.threads.filter(function (t) { return !t.resolvedIn || (uptoBook && t.resolvedIn > uptoBook); });
+}
+function sheetText(s, book) {
+  var L = ["CONTINUITY SHEET — " + s.title + " · Book " + book, "(Compiled from the series bible you maintain. A tracker sheet — not an automated check.)", "",
+    "CANON", s.canon || "(none recorded)", "", "SYNOPSIS", s.synopsis || "(none)", "", "THEMES", s.themes || "(none)", "", "STYLE", s.style || "(none)", "",
+    "CHARACTERS (as of book " + book + ")"];
+  s.characters.filter(function (c) { return c.firstBook <= book; }).forEach(function (c) { L.push("- " + c.name + " — " + c.role + " · first book " + c.firstBook + " · " + c.traits); });
+  L.push("", "PLACES & OBJECTS");
+  s.world.forEach(function (w) { L.push("- [" + w.kind + "] " + w.name + " — " + w.note); });
+  L.push("", "STANDING RULES");
+  s.rules.forEach(function (r) { L.push("- " + r); });
+  L.push("", "TIMELINE (through book " + book + ")");
+  s.timeline.filter(function (e) { return e.book <= book; }).forEach(function (e) { L.push("- Book " + e.book + ": " + e.label); });
+  L.push("", "OPEN PLOT THREADS");
+  openThreads(s, book).forEach(function (t) { L.push("- OPEN (book " + t.openedIn + "): " + t.title); });
+  s.threads.filter(function (t) { return t.resolvedIn && t.resolvedIn <= book; }).forEach(function (t) { L.push("- Resolved (book " + t.resolvedIn + "): " + t.title); });
+  return L.join("\n") + "\n";
+}
+function seedSeries() {
+  return [{ id: "sample", title: "The Gull & Crumb Bakery Mysteries (sample)",
+    canon: "A cozy mystery series set in the fictional harbour town of Gullwick. Wren Halloway inherits her aunt's bakery and keeps solving the town's small mysteries between bakes. Tone: warm, witty, no gore; every book closes its case.",
+    synopsis: "Book by book: a closed mystery each volume, with the recipe-card thread running underneath the whole series.",
+    themes: "Found family; second chances; a town that keeps its secrets politely.",
+    style: "Third person, past tense, Wren's POV only. Chapters end on a small hook. Recipes appear as chapter epigraphs.",
+    characters: [
+      { name: "Wren Halloway", role: "Baker, amateur sleuth", firstBook: 1, traits: "Left-handed; burn scar on right forearm; allergic to walnuts" },
+      { name: "Tomas Reyes", role: "Harbourmaster, love interest", firstBook: 1, traits: "Ex-navy; owns a green Land Rover; never lies, omits plenty" },
+      { name: "Aunt Mabel Crumb", role: "Deceased founder (appears in letters)", firstBook: 1, traits: "Died the winter before book 1; wrote the recipe cards" }
+    ],
+    world: [
+      { name: "The Gull & Crumb Bakery", kind: "Place", note: "On Harbour Lane; blue door; bell over it; flat above the shop" },
+      { name: "The recipe-card box", kind: "Object", note: "Tin box, dented corner; cards in Mabel's hand; one card is always missing" }
+    ],
+    timeline: [ { label: "Mabel Crumb dies; Wren inherits the bakery", book: 1 }, { label: "The bakery reopens after the storm", book: 1 }, { label: "The harbour festival", book: 2 } ],
+    rules: ["The ferry never runs on Sundays", "Every book's case closes by the final chapter", "Nobody in Gullwick locks their door — except the lighthouse keeper"],
+    threads: [
+      { title: "Who leaves the anonymous recipe cards?", openedIn: 1, resolvedIn: null },
+      { title: "The missing card from the tin box", openedIn: 1, resolvedIn: 2 },
+      { title: "Tomas's navy years — what actually happened", openedIn: 2, resolvedIn: null }
+    ] }];
+}
+var allSeries = loadJSON("series", null);
+if (!allSeries) { allSeries = seedSeries(); saveJSON("series", allSeries); }
+var curId = null;
+function byId(id) { return allSeries.filter(function (s) { return s.id === id; })[0]; }
+function renderHome() {
+  document.getElementById("series-list").innerHTML = allSeries.map(function (s) {
+    var open = openThreads(s).length;
+    return '<div class="card rec" data-open="' + s.id + '"><b>' + esc(s.title) + '</b><p class="tiny">' + s.characters.length + " characters · " + s.timeline.length + " timeline events · " + open + " open thread" + (open === 1 ? "" : "s") + "</p></div>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (el) {
+    el.addEventListener("click", function () { openSeries(el.getAttribute("data-open")); });
+  });
+}
+function openSeries(id) {
+  curId = id; var s = byId(id); if (!s) return;
+  document.getElementById("series-head").innerHTML =
+    '<button class="btn ghost" data-act="back">← Series</button><div class="card"><label class="fld">Series title<input id="s-title" type="text" value="' + esc(s.title) + '"></label></div>';
+  document.getElementById("s-title").addEventListener("input", function () { byId(curId).title = this.value; saveJSON("series", allSeries); });
+  document.getElementById("c-canon").value = s.canon || "";
+  document.getElementById("c-syn").value = s.synopsis || "";
+  document.getElementById("c-themes").value = s.themes || "";
+  document.getElementById("c-style").value = s.style || "";
+  renderChars(); renderWorld(); renderTimeline(); renderRules(); renderThreads();
+  bindActions(document.getElementById("view-series"));
+  show("series", true);
+}
+function renderChars() {
+  var s = byId(curId);
+  var dups = dupNames(s.characters);
+  document.getElementById("dup-warn").innerHTML = dups.length ? '<p class="warnline">Duplicate character name: ' + dups.map(esc).join(", ") + " — two characters sharing a name is the classic continuity trap. Rename one, or confirm they're the same person.</p>" : "";
+  document.getElementById("char-list").innerHTML = s.characters.map(function (c) {
+    return '<div class="card"><b>' + esc(c.name) + '</b><p class="tiny">' + esc(c.role) + " · first book " + c.firstBook + "</p><p>" + esc(c.traits) + "</p></div>";
+  }).join("") || '<p class="tiny">No characters yet.</p>';
+}
+function renderWorld() {
+  var s = byId(curId);
+  document.getElementById("world-list").innerHTML = s.world.map(function (w) {
+    return '<div class="bucketrow"><span>[' + w.kind + "] " + esc(w.name) + '</span><span class="tiny">' + esc(w.note) + "</span></div>";
+  }).join("") || '<p class="tiny">No places or objects yet.</p>';
+}
+function renderTimeline() {
+  var s = byId(curId);
+  document.getElementById("tl-list").innerHTML = s.timeline.slice().sort(function (a, b) { return a.book - b.book; }).map(function (e) {
+    return '<div class="bucketrow"><span>Book ' + e.book + '</span><span>' + esc(e.label) + "</span></div>";
+  }).join("") || '<p class="tiny">No events yet.</p>';
+}
+function renderRules() {
+  var s = byId(curId);
+  document.getElementById("rule-list").innerHTML = s.rules.map(function (r) { return '<div class="bucketrow"><span>' + esc(r) + "</span></div>"; }).join("") || '<p class="tiny">No standing rules yet.</p>';
+}
+function renderThreads() {
+  var s = byId(curId);
+  document.getElementById("thread-list").innerHTML = s.threads.map(function (t, i) {
+    return '<div class="bucketrow"><span>' + (t.resolvedIn ? "✓ " : "⚑ OPEN · ") + esc(t.title) + ' <span class="tiny">(opened book ' + t.openedIn + (t.resolvedIn ? ", resolved book " + t.resolvedIn : "") + ')</span></span>' +
+      (t.resolvedIn ? "" : '<span><input type="number" id="res-' + i + '" value="' + (t.openedIn + 1) + '" style="width:70px"> <button class="btn ghost" data-resolve="' + i + '">Resolve</button></span>') + "</div>";
+  }).join("") || '<p class="tiny">No threads yet.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-resolve]"), function (b) {
+    b.addEventListener("click", function () {
+      var i = parseInt(b.getAttribute("data-resolve"), 10);
+      var v = parseInt(document.getElementById("res-" + i).value, 10);
+      if (v > 0) { byId(curId).threads[i].resolvedIn = v; saveJSON("series", allSeries); XP.success(); renderThreads(); }
+    });
+  });
+}
+function bindActions(root) {
+  Array.prototype.forEach.call(root.querySelectorAll("[data-act]"), function (b) {
+    if (b.__bound) return; b.__bound = true;
+    b.addEventListener("click", function () {
+      var act = b.getAttribute("data-act");
+      if (act === "back") { renderHome(); show("home"); }
+      else if (act === "new-series") {
+        var ns = { id: "s" + Date.now(), title: "New series", canon: "", synopsis: "", themes: "", style: "", characters: [], world: [], timeline: [], rules: [], threads: [] };
+        allSeries.unshift(ns); saveJSON("series", allSeries); XP.success(); openSeries(ns.id);
+      }
+      else if (act === "save-canon") {
+        var s = byId(curId);
+        s.canon = document.getElementById("c-canon").value; s.synopsis = document.getElementById("c-syn").value;
+        s.themes = document.getElementById("c-themes").value; s.style = document.getElementById("c-style").value;
+        saveJSON("series", allSeries); XP.success(); toast("Canon saved.");
+      }
+      else if (act === "add-char") {
+        var nm = document.getElementById("ch-name").value.trim(); if (!nm) { toast("Name the character."); return; }
+        byId(curId).characters.push({ name: nm, role: document.getElementById("ch-role").value.trim(), firstBook: parseInt(document.getElementById("ch-book").value, 10) || 1, traits: document.getElementById("ch-traits").value.trim() });
+        saveJSON("series", allSeries); XP.success(); renderChars();
+      }
+      else if (act === "add-world") {
+        var wn = document.getElementById("w-name").value.trim(); if (!wn) { toast("Name it."); return; }
+        byId(curId).world.push({ name: wn, kind: document.getElementById("w-kind").value, note: document.getElementById("w-note").value.trim() });
+        saveJSON("series", allSeries); XP.success(); renderWorld();
+      }
+      else if (act === "add-event") {
+        var lb = document.getElementById("t-label").value.trim(); if (!lb) { toast("Describe the event."); return; }
+        byId(curId).timeline.push({ label: lb, book: parseInt(document.getElementById("t-book").value, 10) || 1 });
+        saveJSON("series", allSeries); XP.success(); renderTimeline();
+      }
+      else if (act === "add-rule") {
+        var rt = document.getElementById("r-text").value.trim(); if (!rt) { toast("Write the rule."); return; }
+        byId(curId).rules.push(rt); saveJSON("series", allSeries); XP.success(); renderRules();
+      }
+      else if (act === "add-thread") {
+        var tt = document.getElementById("th-title").value.trim(); if (!tt) { toast("Name the thread."); return; }
+        byId(curId).threads.push({ title: tt, openedIn: parseInt(document.getElementById("th-book").value, 10) || 1, resolvedIn: null });
+        saveJSON("series", allSeries); XP.success(); renderThreads();
+      }
+      else if (act === "export-sheet") {
+        var bk = parseInt(document.getElementById("sheet-book").value, 10) || 1;
+        exportText(sheetText(byId(curId), bk), "continuity-sheet-book-" + bk + ".txt"); XP.success();
+      }
+    });
+  });
+}
+bindActions(document);
+Array.prototype.forEach.call(document.querySelectorAll("nav#tabs button"), function (b) {
+  b.addEventListener("click", function () { renderHome(); show("home"); });
+});
+window.__app = { series: function () { return allSeries; }, byId: byId, dupNames: dupNames, openThreads: openThreads, sheetText: sheetText, xpCount: function () { return XP.count(); } };
+renderHome(); show("home");
+
+</script>
+</body>
+</html>

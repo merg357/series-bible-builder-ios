@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.seriesbiblebuilder",
+  "appName": "SeriesBibleBuilder",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
